@@ -26,6 +26,18 @@
   </li>
   {% endfor %}
 </ul>
+
+{% if page_count > 1 %}
+<p>
+  {% if page > 1 %}
+  <a href="{{ url_for('index', page=page - 1, query=query) }}">&lt;&lt; Previous</a>
+  {% endif %}
+  Page {{ page }}/{{ page_count }}
+  {% if page < page_count %}
+  <a href="{{ url_for('index', page=page + 1, query=query) }}">Next &gt;&gt;</a>
+  {% endif %}
+</p>
+{% endif %}
 {% else %}
 <p>
   {% if query %}No results.{% else %}No books yet.{% endif %}

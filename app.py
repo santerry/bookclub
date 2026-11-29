@@ -1,6 +1,8 @@
+import math
 import secrets
 import markupsafe
-from flask import Flask, render_template, request, redirect, session, abort, flash
+from flask import (Flask, render_template, request, redirect, session, abort,
+                   flash, url_for)
 import config
 import books
 import reviews
@@ -37,8 +39,20 @@ def show_lines(content):
 @app.route("/")
 def index():
     search_query = request.args.get("query")
-    book_list = books.get_books(search_query)
-    return render_template("index.html", books=book_list, query=search_query)
+    page = request.args.get("page", 1, type=int)
+    page_size = 10
+
+    book_count = books.get_book_count(search_query)
+    page_count = max(math.ceil(book_count / page_size), 1)
+
+    if page < 1:
+        return redirect(url_for("index", page=1, query=search_query))
+    if page > page_count:
+        return redirect(url_for("index", page=page_count, query=search_query))
+
+    book_list = books.get_books(search_query, page, page_size)
+    return render_template("index.html", books=book_list, query=search_query,
+                           page=page, page_count=page_count)
 
 @app.route("/books/<int:book_id>")
 def show_book(book_id):

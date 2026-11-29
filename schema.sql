@@ -35,6 +35,10 @@ CREATE TABLE reviews (
     sent_at TEXT NOT NULL
 );
 
+CREATE INDEX idx_user_books ON books (user_id);
+CREATE INDEX idx_book_reviews ON reviews (book_id);
+CREATE INDEX idx_user_reviews ON reviews (user_id);
+
 INSERT INTO classes (title, value) VALUES ('Genre', 'Fiction');
 INSERT INTO classes (title, value) VALUES ('Genre', 'Fantasy');
 INSERT INTO classes (title, value) VALUES ('Genre', 'Science fiction');

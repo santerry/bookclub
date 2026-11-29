@@ -1,19 +1,27 @@
 import db
 
-def get_books(search_query=None):
+def get_book_count(search_query=None):
+    if search_query:
+        sql = "SELECT COUNT(*) FROM books WHERE title LIKE ? OR author LIKE ?"
+        like = "%" + search_query + "%"
+        return db.query(sql, [like, like])[0][0]
+    return db.query("SELECT COUNT(*) FROM books")[0][0]
+
+def get_books(search_query, page, page_size):
     sql = """SELECT b.id,
                     b.title,
                     b.author,
                     (SELECT COUNT(*) FROM reviews WHERE book_id = b.id) review_count,
                     (SELECT ROUND(AVG(rating), 1) FROM reviews WHERE book_id = b.id) average
              FROM books b"""
+    params = []
     if search_query:
         sql += " WHERE b.title LIKE ? OR b.author LIKE ?"
-        sql += " ORDER BY b.id DESC"
         like = "%" + search_query + "%"
-        return db.query(sql, [like, like])
-    sql += " ORDER BY b.id DESC"
-    return db.query(sql)
+        params = [like, like]
+    sql += " ORDER BY b.id DESC LIMIT ? OFFSET ?"
+    params += [page_size, page_size * (page - 1)]
+    return db.query(sql, params)
 
 def get_book(book_id):
     sql = """SELECT b.id, b.title, b.author, b.description, b.user_id, u.username
