@@ -7,6 +7,11 @@
 
 <p><b>Author:</b> {{ book.author }}</p>
 <p><b>Description:</b> {{ book.description }}</p>
+{% if book.username %}
+<p>
+  Added by <a href="/users/{{ book.user_id }}">{{ book.username }}</a>
+</p>
+{% endif %}
 
 {% if session.user_id == book.user_id %}
 <p>

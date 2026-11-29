@@ -30,6 +30,14 @@ def show_book(book_id):
         abort(404)
     return render_template("show_book.html", book=book)
 
+@app.route("/users/<int:user_id>")
+def show_user(user_id):
+    user = users.get_user(user_id)
+    if not user:
+        abort(404)
+    user_books = users.get_books(user_id)
+    return render_template("user.html", user=user, books=user_books)
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "GET":

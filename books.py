@@ -12,7 +12,10 @@ def get_books(search_query=None):
     return db.query(sql)
 
 def get_book(book_id):
-    sql = "SELECT id, title, author, description, user_id FROM books WHERE id = ?"
+    sql = """SELECT b.id, b.title, b.author, b.description, b.user_id, u.username
+             FROM books b
+             LEFT JOIN users u ON u.id = b.user_id
+             WHERE b.id = ?"""
     result = db.query(sql, [book_id])
     return result[0] if result else None
 

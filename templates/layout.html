@@ -10,6 +10,7 @@
     <a href="/">Home</a>
     {% if session.user_id %}
     | <a href="/books/new">Add a book</a>
+    | <a href="/users/{{ session.user_id }}">My page</a>
     | <a href="/logout">Log out ({{ session.username }})</a>
     {% else %}
     | <a href="/login">Log in</a>
