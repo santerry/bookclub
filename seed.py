@@ -36,10 +36,11 @@ def main():
     con.executemany("INSERT INTO book_classes (book_id, class_id) VALUES (?, ?)",
                     book_classes)
 
+    pairs = set()
+    while len(pairs) < REVIEW_COUNT:
+        pairs.add((random.randint(1, BOOK_COUNT), random.randint(1, USER_COUNT)))
     reviews = []
-    for i in range(1, REVIEW_COUNT + 1):
-        book_id = random.randint(1, BOOK_COUNT)
-        user_id = random.randint(1, USER_COUNT)
+    for i, (book_id, user_id) in enumerate(pairs, 1):
         reviews.append((book_id, user_id, random.randint(1, 5), "review" + str(i)))
     con.executemany("""INSERT INTO reviews (book_id, user_id, rating, content, sent_at)
                        VALUES (?, ?, ?, ?, datetime('now'))""", reviews)

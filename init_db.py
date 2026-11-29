@@ -1,10 +1,11 @@
 import sqlite3
 
-con = sqlite3.connect("database.db")
+def main():
+    con = sqlite3.connect("database.db")
+    with open("schema.sql", encoding="utf-8") as schema:
+        con.executescript(schema.read())
+    con.close()
+    print("Database initialized.")
 
-with open("schema.sql") as f:
-    con.executescript(f.read())
-
-con.close()
-
-print("Database initialized.")
+if __name__ == "__main__":
+    main()

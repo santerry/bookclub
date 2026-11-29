@@ -32,12 +32,13 @@ CREATE TABLE reviews (
     user_id INTEGER NOT NULL REFERENCES users,
     rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
     content TEXT,
-    sent_at TEXT NOT NULL
+    sent_at TEXT NOT NULL,
+    edited_at TEXT,
+    UNIQUE (user_id, book_id)
 );
 
 CREATE INDEX idx_user_books ON books (user_id);
 CREATE INDEX idx_book_reviews ON reviews (book_id);
-CREATE INDEX idx_user_reviews ON reviews (user_id);
 
 INSERT INTO classes (title, value) VALUES ('Genre', 'Fiction');
 INSERT INTO classes (title, value) VALUES ('Genre', 'Fantasy');

@@ -12,7 +12,7 @@ PAGES = ["/", "/?page=5000", "/?query=book500", "/books/500", "/users/500"]
 REPEAT = 3
 
 def get_index_statements():
-    with open("schema.sql") as schema:
+    with open("schema.sql", encoding="utf-8") as schema:
         return [line.strip() for line in schema if line.startswith("CREATE INDEX")]
 
 def drop_indexes():

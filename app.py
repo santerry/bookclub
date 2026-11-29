@@ -9,7 +9,7 @@ import reviews
 import users
 
 app = Flask(__name__)
-app.secret_key = config.secret_key
+app.secret_key = config.SECRET_KEY
 
 def require_login():
     if "user_id" not in session:
@@ -29,6 +29,17 @@ def get_selected_classes():
             abort(403)
         selected.add(int(value))
     return sorted(selected)
+
+def get_review_input():
+    rating = request.form.get("rating", "")
+    if not rating.isdecimal() or len(rating) > 1 or int(rating) not in range(1, 6):
+        abort(403)
+
+    content = request.form.get("content", "").strip()
+    if len(content) > 2000:
+        abort(403)
+
+    return int(rating), content
 
 @app.template_filter()
 def show_lines(content):
@@ -62,8 +73,11 @@ def show_book(book_id):
     classes = books.get_book_classes(book_id)
     book_reviews = reviews.get_reviews(book_id)
     stats = reviews.get_stats(book_id)
+    own_review = None
+    if "user_id" in session:
+        own_review = reviews.get_user_review(book_id, session["user_id"])
     return render_template("show_book.html", book=book, classes=classes,
-                           reviews=book_reviews, stats=stats)
+                           reviews=book_reviews, stats=stats, own_review=own_review)
 
 @app.route("/users/<int:user_id>")
 def show_user(user_id):
@@ -215,14 +229,44 @@ def new_review():
     if not books.get_book(book_id):
         abort(404)
 
-    rating = request.form.get("rating", "")
-    if not rating.isdecimal() or len(rating) > 1 or int(rating) not in range(1, 6):
-        abort(403)
+    rating, content = get_review_input()
 
-    content = request.form.get("content", "").strip()
-    if len(content) > 2000:
-        abort(403)
-
-    reviews.add_review(book_id, session["user_id"], int(rating), content)
-    flash("Review added")
+    if reviews.add_review(book_id, session["user_id"], rating, content):
+        flash("Review added")
+    else:
+        flash("ERROR: you have already reviewed this book")
     return redirect("/books/" + str(book_id))
+
+@app.route("/reviews/<int:review_id>/edit", methods=["GET", "POST"])
+def edit_review(review_id):
+    require_login()
+
+    review = reviews.get_review(review_id)
+    if not review:
+        abort(404)
+    if review["user_id"] != session["user_id"]:
+        abort(403)
+
+    if request.method == "GET":
+        return render_template("edit_review.html", review=review)
+
+    check_csrf()
+
+    rating, content = get_review_input()
+
+    if rating == review["rating"] and content == review["content"]:
+        flash("No changes were made")
+    else:
+        reviews.update_review(review_id, rating, content)
+        flash("Review updated")
+    return redirect("/books/" + str(review["book_id"]))
+
+@app.errorhandler(403)
+def forbidden(_error):
+    message = "You do not have permission to do that. You may need to log in."
+    return render_template("error.html", title="Access denied", message=message), 403
+
+@app.errorhandler(404)
+def not_found(_error):
+    message = "The page you are looking for does not exist. It may have been removed."
+    return render_template("error.html", title="Page not found", message=message), 404

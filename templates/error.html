@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<p>{{ message }}</p>
+
+<p>
+  <a href="/">Back to the front page</a>
+  {% if not session.user_id %}
+  | <a href="/login">Log in</a>
+  {% endif %}
+</p>
+{% endblock %}

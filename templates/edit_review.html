@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit review{% endblock %}
+
+{% block content %}
+<h1>Edit review</h1>
+
+<form action="/reviews/{{ review.id }}/edit" method="post">
+  {% set selected_rating = review.rating %}
+  {% include "rating_field.html" %}
+  <p>
+    <label for="content">Comment (optional)</label>:<br />
+    <textarea id="content" name="content" rows="4" cols="40" maxlength="2000">{{ review.content }}</textarea>
+  </p>
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+  <input type="submit" value="Save changes" />
+  <a href="/books/{{ review.book_id }}">Cancel</a>
+</form>
+{% endblock %}
