@@ -10,6 +10,7 @@ BOOK_COUNT = 10 ** 5
 REVIEW_COUNT = 10 ** 6
 
 def main():
+    """Delete the existing data and create the test data."""
     con = sqlite3.connect("database.db")
 
     con.execute("DELETE FROM reviews")

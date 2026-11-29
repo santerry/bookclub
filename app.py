@@ -1,3 +1,5 @@
+"""Bookclub web application: the page handlers."""
+
 import math
 import secrets
 import markupsafe
@@ -12,16 +14,19 @@ app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
 
 def require_login():
+    """Stop the request with 403 unless a user is logged in."""
     if "user_id" not in session:
         abort(403)
 
 def check_csrf():
+    """Stop the request with 403 unless the form's CSRF token matches the session."""
     if "csrf_token" not in session:
         abort(403)
     if request.form.get("csrf_token") != session["csrf_token"]:
         abort(403)
 
 def get_selected_classes():
+    """Read the chosen class ids from the form and check that they exist."""
     valid_ids = books.get_class_ids()
     selected = set()
     for value in request.form.getlist("classes"):
@@ -31,6 +36,7 @@ def get_selected_classes():
     return sorted(selected)
 
 def get_review_input():
+    """Read and validate the rating and comment from the review form."""
     rating = request.form.get("rating", "")
     if not rating.isdecimal() or len(rating) > 1 or int(rating) not in range(1, 6):
         abort(403)
@@ -43,12 +49,14 @@ def get_review_input():
 
 @app.template_filter()
 def show_lines(content):
+    """Template filter: escape HTML and show line breaks as <br /> tags."""
     content = str(markupsafe.escape(content))
     content = content.replace("\n", "<br />")
     return markupsafe.Markup(content)
 
 @app.route("/")
 def index():
+    """Show the paginated list of books and handle searching."""
     search_query = request.args.get("query")
     page = request.args.get("page", 1, type=int)
     page_size = 10
@@ -67,6 +75,7 @@ def index():
 
 @app.route("/books/<int:book_id>")
 def show_book(book_id):
+    """Show a book's page with its reviews."""
     book = books.get_book(book_id)
     if not book:
         abort(404)
@@ -81,6 +90,7 @@ def show_book(book_id):
 
 @app.route("/users/<int:user_id>")
 def show_user(user_id):
+    """Show a user's page with statistics and their books."""
     user = users.get_user(user_id)
     if not user:
         abort(404)
@@ -89,6 +99,7 @@ def show_user(user_id):
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    """Show the registration form and create a new account."""
     if request.method == "GET":
         return render_template("register.html", filled={})
 
@@ -111,6 +122,7 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    """Show the login form and log the user in."""
     if request.method == "GET":
         return render_template("login.html", filled={})
 
@@ -129,11 +141,13 @@ def login():
 
 @app.route("/logout")
 def logout():
+    """Log the user out."""
     session.clear()
     return redirect("/")
 
 @app.route("/books/new", methods=["GET", "POST"])
 def new_book():
+    """Show the form for adding a book and save the new book."""
     require_login()
 
     if request.method == "GET":
@@ -165,6 +179,7 @@ def new_book():
 
 @app.route("/books/<int:book_id>/edit", methods=["GET", "POST"])
 def edit_book(book_id):
+    """Show the form for editing a book and save the changes (owner only)."""
     require_login()
 
     book = books.get_book(book_id)
@@ -199,6 +214,7 @@ def edit_book(book_id):
 
 @app.route("/books/<int:book_id>/delete", methods=["GET", "POST"])
 def delete_book(book_id):
+    """Ask for confirmation and delete a book (owner only)."""
     require_login()
 
     book = books.get_book(book_id)
@@ -219,6 +235,7 @@ def delete_book(book_id):
 
 @app.route("/new_review", methods=["POST"])
 def new_review():
+    """Add a review to a book."""
     require_login()
     check_csrf()
 
@@ -239,6 +256,7 @@ def new_review():
 
 @app.route("/reviews/<int:review_id>/edit", methods=["GET", "POST"])
 def edit_review(review_id):
+    """Show the form for editing a review and save the changes (author only)."""
     require_login()
 
     review = reviews.get_review(review_id)
@@ -263,10 +281,12 @@ def edit_review(review_id):
 
 @app.errorhandler(403)
 def forbidden(_error):
+    """Show a friendly page for 403 errors."""
     message = "You do not have permission to do that. You may need to log in."
     return render_template("error.html", title="Access denied", message=message), 403
 
 @app.errorhandler(404)
 def not_found(_error):
+    """Show a friendly page for 404 errors."""
     message = "The page you are looking for does not exist. It may have been removed."
     return render_template("error.html", title="Page not found", message=message), 404
