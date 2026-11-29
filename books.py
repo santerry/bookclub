@@ -19,17 +19,51 @@ def get_book(book_id):
     result = db.query(sql, [book_id])
     return result[0] if result else None
 
-def add_book(title, author, description, user_id):
+def add_book(title, author, description, user_id, class_ids):
     sql = """INSERT INTO books (title, author, description, user_id)
              VALUES (?, ?, ?, ?)"""
     db.execute(sql, [title, author, description, user_id])
-    return db.last_insert_id()
+    book_id = db.last_insert_id()
+    set_book_classes(book_id, class_ids)
+    return book_id
 
-def update_book(book_id, title, author, description):
+def update_book(book_id, title, author, description, class_ids):
     sql = """UPDATE books SET title = ?, author = ?, description = ?
              WHERE id = ?"""
     db.execute(sql, [title, author, description, book_id])
+    set_book_classes(book_id, class_ids)
 
 def remove_book(book_id):
     sql = "DELETE FROM books WHERE id = ?"
     db.execute(sql, [book_id])
+
+def get_all_classes():
+    sql = "SELECT id, title, value FROM classes ORDER BY id"
+    classes = {}
+    for row in db.query(sql):
+        classes.setdefault(row["title"], []).append(row)
+    return classes
+
+def get_class_ids():
+    sql = "SELECT id FROM classes"
+    return {row["id"] for row in db.query(sql)}
+
+def get_book_classes(book_id):
+    sql = """SELECT c.title, c.value
+             FROM classes c, book_classes bc
+             WHERE bc.class_id = c.id AND bc.book_id = ?
+             ORDER BY c.id"""
+    classes = {}
+    for row in db.query(sql, [book_id]):
+        classes.setdefault(row["title"], []).append(row["value"])
+    return classes
+
+def get_book_class_ids(book_id):
+    sql = "SELECT class_id FROM book_classes WHERE book_id = ?"
+    return [row["class_id"] for row in db.query(sql, [book_id])]
+
+def set_book_classes(book_id, class_ids):
+    db.execute("DELETE FROM book_classes WHERE book_id = ?", [book_id])
+    sql = "INSERT INTO book_classes (book_id, class_id) VALUES (?, ?)"
+    for class_id in class_ids:
+        db.execute(sql, [book_id, class_id])

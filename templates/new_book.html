@@ -18,6 +18,7 @@
     <label for="description">Description</label>:<br />
     <textarea id="description" name="description" rows="5" cols="40" maxlength="5000">{{ filled.description }}</textarea>
   </p>
+  {% include "class_fields.html" %}
   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
   <input type="submit" value="Add book" />
 </form>

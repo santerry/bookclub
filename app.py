@@ -17,6 +17,15 @@ def check_csrf():
     if request.form.get("csrf_token") != session["csrf_token"]:
         abort(403)
 
+def get_selected_classes():
+    valid_ids = books.get_class_ids()
+    selected = set()
+    for value in request.form.getlist("classes"):
+        if not value.isdecimal() or len(value) > 9 or int(value) not in valid_ids:
+            abort(403)
+        selected.add(int(value))
+    return sorted(selected)
+
 @app.route("/")
 def index():
     search_query = request.args.get("query")
@@ -28,7 +37,8 @@ def show_book(book_id):
     book = books.get_book(book_id)
     if not book:
         abort(404)
-    return render_template("show_book.html", book=book)
+    classes = books.get_book_classes(book_id)
+    return render_template("show_book.html", book=book, classes=classes)
 
 @app.route("/users/<int:user_id>")
 def show_user(user_id):
@@ -88,13 +98,16 @@ def new_book():
     require_login()
 
     if request.method == "GET":
-        return render_template("new_book.html", filled={})
+        all_classes = books.get_all_classes()
+        return render_template("new_book.html", filled={},
+                               all_classes=all_classes, selected=[])
 
     check_csrf()
 
     title = request.form["title"].strip()
     author = request.form["author"].strip()
     description = request.form["description"].strip()
+    selected = get_selected_classes()
 
     if len(title) > 200 or len(author) > 200 or len(description) > 5000:
         abort(403)
@@ -102,10 +115,12 @@ def new_book():
     if not title or not author:
         flash("ERROR: title and author are required")
         filled = {"title": title, "author": author, "description": description}
-        return render_template("new_book.html", filled=filled)
+        all_classes = books.get_all_classes()
+        return render_template("new_book.html", filled=filled,
+                               all_classes=all_classes, selected=selected)
 
     user_id = session["user_id"]
-    book_id = books.add_book(title, author, description, user_id)
+    book_id = books.add_book(title, author, description, user_id, selected)
     flash("Book added")
     return redirect("/books/" + str(book_id))
 
@@ -120,13 +135,17 @@ def edit_book(book_id):
         abort(403)
 
     if request.method == "GET":
-        return render_template("edit_book.html", book=book)
+        all_classes = books.get_all_classes()
+        selected = books.get_book_class_ids(book_id)
+        return render_template("edit_book.html", book=book,
+                               all_classes=all_classes, selected=selected)
 
     check_csrf()
 
     title = request.form["title"].strip()
     author = request.form["author"].strip()
     description = request.form["description"].strip()
+    selected = get_selected_classes()
 
     if len(title) > 200 or len(author) > 200 or len(description) > 5000:
         abort(403)
@@ -135,7 +154,7 @@ def edit_book(book_id):
         flash("ERROR: title and author are required")
         return redirect("/books/" + str(book_id) + "/edit")
 
-    books.update_book(book_id, title, author, description)
+    books.update_book(book_id, title, author, description, selected)
     flash("Book updated")
     return redirect("/books/" + str(book_id))
 

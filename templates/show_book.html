@@ -7,6 +7,9 @@
 
 <p><b>Author:</b> {{ book.author }}</p>
 <p><b>Description:</b> {{ book.description }}</p>
+{% for group, values in classes.items() %}
+<p><b>{{ group }}:</b> {{ values | join(", ") }}</p>
+{% endfor %}
 {% if book.username %}
 <p>
   Added by <a href="/users/{{ book.user_id }}">{{ book.username }}</a>

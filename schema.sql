@@ -11,3 +11,29 @@ CREATE TABLE books (
     author TEXT NOT NULL,
     description TEXT
 );
+
+CREATE TABLE classes (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    value TEXT NOT NULL,
+    UNIQUE (title, value)
+);
+
+CREATE TABLE book_classes (
+    id INTEGER PRIMARY KEY,
+    book_id INTEGER NOT NULL REFERENCES books ON DELETE CASCADE,
+    class_id INTEGER NOT NULL REFERENCES classes,
+    UNIQUE (book_id, class_id)
+);
+
+INSERT INTO classes (title, value) VALUES ('Genre', 'Fiction');
+INSERT INTO classes (title, value) VALUES ('Genre', 'Fantasy');
+INSERT INTO classes (title, value) VALUES ('Genre', 'Science fiction');
+INSERT INTO classes (title, value) VALUES ('Genre', 'Mystery and thriller');
+INSERT INTO classes (title, value) VALUES ('Genre', 'Romance');
+INSERT INTO classes (title, value) VALUES ('Genre', 'Non-fiction');
+INSERT INTO classes (title, value) VALUES ('Genre', 'Biography');
+INSERT INTO classes (title, value) VALUES ('Format', 'Paperback');
+INSERT INTO classes (title, value) VALUES ('Format', 'Hardcover');
+INSERT INTO classes (title, value) VALUES ('Format', 'E-book');
+INSERT INTO classes (title, value) VALUES ('Format', 'Audiobook');
