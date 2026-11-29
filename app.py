@@ -1,7 +1,9 @@
 import secrets
+import markupsafe
 from flask import Flask, render_template, request, redirect, session, abort, flash
 import config
 import books
+import reviews
 import users
 
 app = Flask(__name__)
@@ -26,6 +28,12 @@ def get_selected_classes():
         selected.add(int(value))
     return sorted(selected)
 
+@app.template_filter()
+def show_lines(content):
+    content = str(markupsafe.escape(content))
+    content = content.replace("\n", "<br />")
+    return markupsafe.Markup(content)
+
 @app.route("/")
 def index():
     search_query = request.args.get("query")
@@ -38,7 +46,10 @@ def show_book(book_id):
     if not book:
         abort(404)
     classes = books.get_book_classes(book_id)
-    return render_template("show_book.html", book=book, classes=classes)
+    book_reviews = reviews.get_reviews(book_id)
+    stats = reviews.get_stats(book_id)
+    return render_template("show_book.html", book=book, classes=classes,
+                           reviews=book_reviews, stats=stats)
 
 @app.route("/users/<int:user_id>")
 def show_user(user_id):
@@ -177,3 +188,27 @@ def delete_book(book_id):
         books.remove_book(book_id)
         flash("Book deleted")
     return redirect("/")
+
+@app.route("/new_review", methods=["POST"])
+def new_review():
+    require_login()
+    check_csrf()
+
+    book_id = request.form.get("book_id", "")
+    if not book_id.isdecimal() or len(book_id) > 9:
+        abort(403)
+    book_id = int(book_id)
+    if not books.get_book(book_id):
+        abort(404)
+
+    rating = request.form.get("rating", "")
+    if not rating.isdecimal() or len(rating) > 1 or int(rating) not in range(1, 6):
+        abort(403)
+
+    content = request.form.get("content", "").strip()
+    if len(content) > 2000:
+        abort(403)
+
+    reviews.add_review(book_id, session["user_id"], int(rating), content)
+    flash("Review added")
+    return redirect("/books/" + str(book_id))

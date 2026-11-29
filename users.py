@@ -24,7 +24,8 @@ def check_login(username, password):
 def get_user(user_id):
     sql = """SELECT id,
                     username,
-                    (SELECT COUNT(*) FROM books WHERE user_id = users.id) book_count
+                    (SELECT COUNT(*) FROM books WHERE user_id = users.id) book_count,
+                    (SELECT COUNT(*) FROM reviews WHERE user_id = users.id) review_count
              FROM users
              WHERE id = ?"""
     result = db.query(sql, [user_id])

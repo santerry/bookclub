@@ -20,6 +20,9 @@
   {% for book in books %}
   <li>
     <a href="/books/{{ book.id }}">{{ book.title }}</a> by {{ book.author }}
+    {% if book.review_count %}
+    ({{ book.average }}/5, {{ book.review_count }} review{{ "" if book.review_count == 1 else "s" }})
+    {% endif %}
   </li>
   {% endfor %}
 </ul>

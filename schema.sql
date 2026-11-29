@@ -26,6 +26,15 @@ CREATE TABLE book_classes (
     UNIQUE (book_id, class_id)
 );
 
+CREATE TABLE reviews (
+    id INTEGER PRIMARY KEY,
+    book_id INTEGER NOT NULL REFERENCES books ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users,
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    content TEXT,
+    sent_at TEXT NOT NULL
+);
+
 INSERT INTO classes (title, value) VALUES ('Genre', 'Fiction');
 INSERT INTO classes (title, value) VALUES ('Genre', 'Fantasy');
 INSERT INTO classes (title, value) VALUES ('Genre', 'Science fiction');

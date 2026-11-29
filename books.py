@@ -1,14 +1,18 @@
 import db
 
 def get_books(search_query=None):
+    sql = """SELECT b.id,
+                    b.title,
+                    b.author,
+                    (SELECT COUNT(*) FROM reviews WHERE book_id = b.id) review_count,
+                    (SELECT ROUND(AVG(rating), 1) FROM reviews WHERE book_id = b.id) average
+             FROM books b"""
     if search_query:
-        sql = """SELECT id, title, author, description, user_id
-                 FROM books
-                 WHERE title LIKE ? OR author LIKE ?
-                 ORDER BY id DESC"""
+        sql += " WHERE b.title LIKE ? OR b.author LIKE ?"
+        sql += " ORDER BY b.id DESC"
         like = "%" + search_query + "%"
         return db.query(sql, [like, like])
-    sql = "SELECT id, title, author, description, user_id FROM books ORDER BY id DESC"
+    sql += " ORDER BY b.id DESC"
     return db.query(sql)
 
 def get_book(book_id):
