@@ -1,0 +1,312 @@
+body {
+  margin: 0 auto;
+  max-width: 50em;
+  padding: 0 1em 2em;
+  font-family: sans-serif;
+  line-height: 1.5;
+  color: #222;
+  background-color: #f4f1ea;
+}
+
+a {
+  color: #1f5f7a;
+}
+
+a:hover {
+  color: #0f3d50;
+}
+
+.header {
+  padding: 1em 0 0.5em;
+}
+
+.site-title {
+  font-size: 1.8em;
+  font-weight: bold;
+  text-decoration: none;
+  color: #1f3b4d;
+}
+
+.nav {
+  background-color: #1f3b4d;
+  border-radius: 0.3em;
+}
+
+nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+nav li {
+  display: inline-block;
+}
+
+nav a {
+  display: inline-block;
+  padding: 0.6em 1em;
+  color: white;
+  text-decoration: none;
+}
+
+nav a:hover,
+nav a:focus {
+  background-color: #2f5d78;
+  color: white;
+}
+
+.content {
+  margin: 1em 0;
+  padding: 1em 1.5em;
+  background-color: white;
+  border-radius: 0.3em;
+}
+
+h1,
+h2 {
+  margin: 0.6em 0 0.4em;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 1.6em;
+}
+
+h2 {
+  margin-top: 1.4em;
+  font-size: 1.25em;
+}
+
+.info {
+  margin: 0 0 1em;
+  padding: 0.6em 1em;
+  border-left: 0.3em solid #1f5f7a;
+  background-color: #e3f0f5;
+  font-weight: bold;
+}
+
+.error {
+  border-left-color: #a33333;
+  background-color: #fbe9e9;
+  color: #7a1f1f;
+}
+
+.content ul {
+  margin: 1em 0;
+  padding: 0;
+  list-style: none;
+}
+
+.content li {
+  padding: 0.6em 0;
+  border-bottom: 1px solid #dddddd;
+}
+
+form p {
+  margin: 0.8em 0;
+}
+
+label {
+  font-weight: bold;
+}
+
+input[type="text"],
+input[type="password"],
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 30em;
+  padding: 0.4em;
+  border: 1px solid #888888;
+  border-radius: 0.2em;
+  font: inherit;
+}
+
+fieldset {
+  margin: 1em 0;
+  padding: 0.4em 1em 0.8em;
+  border: 1px solid #cccccc;
+  border-radius: 0.3em;
+}
+
+legend {
+  padding: 0 0.4em;
+  font-weight: bold;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+.option {
+  padding: 0.2em 0.8em;
+  border: 1px solid #cccccc;
+  border-radius: 1em;
+  background-color: #fafafa;
+  white-space: nowrap;
+}
+
+.option:hover {
+  border-color: #1f5f7a;
+}
+
+.option:has(input:checked) {
+  border-color: #1f5f7a;
+  background-color: #e3f0f5;
+}
+
+.option input {
+  margin: 0 0.3em 0 0;
+}
+
+.option label {
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.tag {
+  display: inline-block;
+  margin-right: 0.3em;
+  padding: 0.1em 0.7em;
+  border-radius: 1em;
+  background-color: #e3f0f5;
+  color: #1f3b4d;
+  font-size: 0.9em;
+}
+
+.subtitle {
+  margin: 0 0 0.8em;
+  font-size: 1.15em;
+  color: #555555;
+}
+
+.muted {
+  color: #666666;
+  font-size: 0.9em;
+}
+
+.tags {
+  margin: 0.8em 0;
+}
+
+.tag-group {
+  display: inline-block;
+  margin-right: 1em;
+}
+
+.tag-label {
+  margin-right: 0.2em;
+  font-weight: bold;
+}
+
+.actions {
+  margin: 1em 0;
+}
+
+.button {
+  display: inline-block;
+  margin-right: 0.5em;
+  padding: 0.4em 1.1em;
+  border: 1px solid #1f5f7a;
+  border-radius: 0.2em;
+  background-color: #1f5f7a;
+  color: white;
+  text-decoration: none;
+}
+
+.button:hover {
+  background-color: #0f3d50;
+  color: white;
+}
+
+.button:focus {
+  outline: 2px solid #1f5f7a;
+  outline-offset: 2px;
+}
+
+.button.danger {
+  background-color: white;
+  border-color: #a33333;
+  color: #a33333;
+}
+
+.button.danger:hover {
+  background-color: #a33333;
+  color: white;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid #1f5f7a;
+}
+
+input[type="submit"] {
+  margin: 0.5em 0.5em 0.5em 0;
+  padding: 0.5em 1.2em;
+  border: 0;
+  border-radius: 0.2em;
+  background-color: #1f5f7a;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+input[type="submit"]:hover {
+  background-color: #0f3d50;
+}
+
+input[name="continue"] {
+  background-color: #a33333;
+}
+
+input[name="continue"]:hover {
+  background-color: #7a1f1f;
+}
+
+input[name="cancel"] {
+  background-color: #6b6b6b;
+}
+
+input[name="cancel"]:hover {
+  background-color: #4a4a4a;
+}
+
+.review {
+  margin: 1em 0;
+  padding: 0.6em 1em;
+  border: 1px solid #dddddd;
+  border-radius: 0.3em;
+}
+
+.review p {
+  margin: 0.3em 0;
+}
+
+.rating {
+  font-weight: bold;
+}
+
+.pager {
+  margin-top: 1em;
+  text-align: center;
+}
+
+.pager a {
+  padding: 0 0.5em;
+}
+
+@media (max-width: 30em) {
+  nav li {
+    display: block;
+  }
+
+  nav a {
+    display: block;
+  }
+
+  .content {
+    padding: 1em;
+  }
+}

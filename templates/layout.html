@@ -1,29 +1,41 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-  <title>{% block title %}{% endblock %}</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}{% endblock %} - Bookclub</title>
+  <link rel="stylesheet" href="/static/main.css" />
 </head>
 
 <body>
-  <nav>
-    <a href="/">Home</a>
-    {% if session.user_id %}
-    | <a href="/books/new">Add a book</a>
-    | <a href="/users/{{ session.user_id }}">My page</a>
-    | <a href="/logout">Log out ({{ session.username }})</a>
-    {% else %}
-    | <a href="/login">Log in</a>
-    | <a href="/register">Register</a>
-    {% endif %}
-  </nav>
-  <hr />
+  <div class="header">
+    <a class="site-title" href="/">Bookclub</a>
+  </div>
 
-  {% for message in get_flashed_messages() %}
-  <p><b>{{ message }}</b></p>
-  {% endfor %}
+  <div class="nav">
+    <nav>
+      <ul>
+        <li><a href="/">Home</a></li>
+        {% if session.user_id %}
+        <li><a href="/books/new">Add a book</a></li>
+        <li><a href="/users/{{ session.user_id }}">My page</a></li>
+        <li><a href="/logout">Log out ({{ session.username }})</a></li>
+        {% else %}
+        <li><a href="/login">Log in</a></li>
+        <li><a href="/register">Register</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
 
-  {% block content %}{% endblock %}
+  <div class="content">
+    {% for message in get_flashed_messages() %}
+    <p class="info{% if message.startswith('ERROR') %} error{% endif %}">{{ message }}</p>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </div>
 </body>
 
 </html>

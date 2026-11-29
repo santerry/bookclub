@@ -1,9 +1,13 @@
 {% for group, items in all_classes.items() %}
-<p>
-  {{ group }}:<br />
-  {% for item in items %}
-  <input type="checkbox" id="class{{ item.id }}" name="classes" value="{{ item.id }}"{% if item.id in selected %} checked{% endif %} />
-  <label for="class{{ item.id }}">{{ item.value }}</label>
-  {% endfor %}
-</p>
+<fieldset>
+  <legend>{{ group }}</legend>
+  <div class="options">
+    {% for item in items %}
+    <span class="option">
+      <input type="checkbox" id="class{{ item.id }}" name="classes" value="{{ item.id }}"{% if item.id in selected %} checked{% endif %} />
+      <label for="class{{ item.id }}">{{ item.value }}</label>
+    </span>
+    {% endfor %}
+  </div>
+</fieldset>
 {% endfor %}

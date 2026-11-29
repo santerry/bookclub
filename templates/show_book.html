@@ -4,23 +4,39 @@
 
 {% block content %}
 <h1>{{ book.title }}</h1>
+<p class="subtitle">by {{ book.author }}</p>
 
-<p><b>Author:</b> {{ book.author }}</p>
-<p><b>Description:</b> {{ book.description | show_lines }}</p>
-{% for group, values in classes.items() %}
-<p><b>{{ group }}:</b> {{ values | join(", ") }}</p>
-{% endfor %}
+{% if classes %}
+<div class="tags">
+  {% for group, values in classes.items() %}
+  <span class="tag-group">
+    <span class="tag-label">{{ group }}:</span>
+    {% for value in values %}
+    <span class="tag">{{ value }}</span>
+    {% endfor %}
+  </span>
+  {% endfor %}
+</div>
+{% endif %}
+
 {% if book.username %}
-<p>
+<p class="muted">
   Added by <a href="/users/{{ book.user_id }}">{{ book.username }}</a>
 </p>
 {% endif %}
 
 {% if session.user_id == book.user_id %}
-<p>
-  <a href="/books/{{ book.id }}/edit">Edit</a> |
-  <a href="/books/{{ book.id }}/delete">Delete</a>
+<p class="actions">
+  <a class="button" href="/books/{{ book.id }}/edit">Edit</a>
+  <a class="button danger" href="/books/{{ book.id }}/delete">Delete</a>
 </p>
+{% endif %}
+
+<h2>Description</h2>
+{% if book.description %}
+<p>{{ book.description | show_lines }}</p>
+{% else %}
+<p class="muted">No description.</p>
 {% endif %}
 
 <h2>Reviews</h2>
@@ -31,15 +47,16 @@
   ({{ stats.count }} review{{ "" if stats.count == 1 else "s" }})
 </p>
 {% for review in reviews %}
-<p>
-  <b>{{ review.rating }}/5</b> by
-  <a href="/users/{{ review.user_id }}">{{ review.username }}</a>
-  ({{ review.sent_at }})
-</p>
-{% if review.content %}
-<p>{{ review.content | show_lines }}</p>
-{% endif %}
-<hr />
+<div class="review">
+  <p>
+    <span class="rating">{{ review.rating }}/5</span> by
+    <a href="/users/{{ review.user_id }}">{{ review.username }}</a>
+    ({{ review.sent_at }})
+  </p>
+  {% if review.content %}
+  <p>{{ review.content | show_lines }}</p>
+  {% endif %}
+</div>
 {% endfor %}
 {% else %}
 <p>No reviews yet.</p>
@@ -49,13 +66,17 @@
 <h2>Add a review</h2>
 
 <form action="/new_review" method="post">
-  <p>
-    Rating:<br />
-    {% for n in range(1, 6) %}
-    <input type="radio" id="rating{{ n }}" name="rating" value="{{ n }}" required />
-    <label for="rating{{ n }}">{{ n }}</label>
-    {% endfor %}
-  </p>
+  <fieldset>
+    <legend>Rating</legend>
+    <div class="options">
+      {% for n in range(1, 6) %}
+      <span class="option">
+        <input type="radio" id="rating{{ n }}" name="rating" value="{{ n }}" required />
+        <label for="rating{{ n }}">{{ n }}</label>
+      </span>
+      {% endfor %}
+    </div>
+  </fieldset>
   <p>
     <label for="content">Comment (optional)</label>:<br />
     <textarea id="content" name="content" rows="4" cols="40" maxlength="2000"></textarea>
