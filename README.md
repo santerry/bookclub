@@ -95,3 +95,7 @@ Etusivun kirjalista on sivutettu: yhdellä sivulla näytetään 10 kirjaa (`LIMI
 
 - Haku käyttää ehtoa `LIKE '%hakusana%'`, jota indeksi ei nopeuta, joten haku käy läpi koko kirjataulun. Sadalla tuhannella kirjalla haku kestää silti vain noin 14 ms.
 - Kirjan sivulla näytetään kaikki kirjan arvostelut ja käyttäjäsivulla kaikki käyttäjän kirjat ilman sivutusta. Testidatassa niitä oli keskimäärin noin 10 ja noin 100, joten sivut pysyivät nopeina.
+
+## Pylint
+
+Koodin laatua on tarkistettu Pylint-työkalulla. Raportti löytyy tiedostosta [pylint-report.md](pylint-report.md).
