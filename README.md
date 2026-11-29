@@ -6,11 +6,12 @@ Bookclub on web-sovellus, jossa käyttäjät jakavat lukemiaan kirjoja ja arvost
 
 - Käyttäjä voi luoda tunnuksen ja kirjautua sisään.
 - Käyttäjä voi lisätä kirjoja sekä muokata ja poistaa omia kirjojaan.
-- Käyttäjä näkee sovellukseen lisätyt kirjat ja voi avata yksittäisen kirjan oman sivun.
+- Käyttäjä näkee sovellukseen lisätyt kirjat. Etusivun lista on sivutettu, ja jokaisella kirjalla on oma sivunsa, jolla näkyvät kirjan tiedot ja arvostelut.
 - Kirjoja voi hakea kirjan nimen tai kirjailijan perusteella.
 - Käyttäjäsivu näyttää käyttäjän lisäämien kirjojen ja kirjoittamien arvostelujen määrän sekä listan käyttäjän lisäämistä kirjoista.
 - Kirjalle voi valita luokitteluja: genre (esim. Fantasy, Science fiction, Biography) ja formaatti (esim. Paperback, Audiobook). Luokat on määritelty tietokannassa, ja kummankin luokittelun kohdalla voi valita yhden tai useamman vaihtoehdon.
-- Käyttäjä voi kirjoittaa kirjalle arvostelun, jossa on arvosana 1-5 ja valinnainen kommentti. Kirjan sivulla näkyvät arvostelut ja arvosanojen keskiarvo, ja keskiarvo näkyy myös etusivun listassa.
+- Käyttäjä voi kirjoittaa kirjalle arvostelun, jossa on arvosana 1-5 ja valinnainen kommentti. Jokainen käyttäjä voi kirjoittaa kirjasta yhden arvostelun (myös omasta kirjastaan), ja arvostelua voi muokata jälkeenpäin. Jos arvostelua on muokattu, sen kohdalla näkyy muokkausaika. Kirjan sivulla näkyvät arvostelut ja arvosanojen keskiarvo, ja keskiarvo näkyy myös etusivun listassa.
+- Käyttäjän kirjoittamissa teksteissä rivinvaihdot näkyvät sivulla.
 
 Pääasiallinen tietokohde on **kirja** ja toissijainen tietokohde on **arvostelu**.
 
@@ -18,9 +19,21 @@ Pääasiallinen tietokohde on **kirja** ja toissijainen tietokohde on **arvostel
 
 - Salasanat tallennetaan tietokantaan hash-muodossa.
 - Kaikki SQL-komennot käyttävät parametreja.
-- Muokkaus ja poisto on sallittu vain kirjan lisänneelle käyttäjälle, ja oikeudet tarkastetaan palvelimella.
-- Lomakkeiden syötteet tarkastetaan palvelimella ennen tallennusta.
+- Kirjan ja arvostelun muokkaus ja kirjan poisto on sallittu vain sen tekijälle, ja oikeudet tarkastetaan palvelimella.
+- Lomakkeiden syötteet tarkastetaan palvelimella ennen tallennusta (pituudet, tyhjät ja pelkkiä välilyöntejä sisältävät kentät sekä luokittelujen ja arvosanan kelvollisuus).
 - Lomakkeissa on CSRF-suojaus.
+- Sivut muodostetaan Flaskin sivupohjilla, jotka estävät käyttäjän kirjoittaman HTML-koodin suorittamisen (XSS).
+- Virhetilanteissa (sivua ei löydy tai pääsy kielletty) käyttäjälle näytetään ymmärrettävä virhesivu.
+
+## Sovelluksen rakenne
+
+- `app.py`: sivupyyntöjen käsittelijät
+- `books.py`, `users.py`, `reviews.py`: tietokantakyselyt
+- `db.py`: tietokantayhteys ja apufunktiot (`query` ja `execute`)
+- `config.py`: sovelluksen salainen avain
+- `schema.sql`: tietokannan rakenne, luokat ja indeksit. Tiedosto `init_db.py` luo tietokannan sen perusteella.
+- `seed.py` ja `measure.py`: suuren tietomäärän testaus
+- `templates/`: sivupohjat, `static/main.css`: ulkoasun tyylit
 
 ## Sovelluksen testaaminen
 
@@ -37,7 +50,7 @@ Tarvitset Pythonin (sovellus on kehitetty versiolla 3.14) ja Git-ohjelman.
 
 1. Luo kaksi tunnusta (Register). Toisen tunnuksen voi käyttää yksityisessä selainikkunassa.
 2. Kirjaudu ensimmäisellä tunnuksella, lisää kirja (Add a book) ja valitse sille genre ja formaatti.
-3. Kirjaudu toisella tunnuksella ja kirjoita kirjalle arvostelu. Huomaat, että toisen käyttäjän kirjaa ei voi muokata tai poistaa.
+3. Kirjaudu toisella tunnuksella ja kirjoita kirjalle arvostelu. Huomaat, että toisen käyttäjän kirjaa ei voi muokata tai poistaa, eikä samasta kirjasta voi kirjoittaa toista arvostelua. Kokeile myös muokata omaa arvosteluasi.
 4. Kokeile hakua etusivulla sekä käyttäjäsivua (My page tai kirjan sivun Added by -linkki).
 
 ### Tietokannan nollaus
@@ -48,21 +61,25 @@ Tiedosto `database.db` ei kuulu repositorioon. Jos tietokannan rakenne muuttuu t
 
 Sovellusta on testattu suurella tietomäärällä tiedostojen `seed.py` ja `measure.py` avulla.
 
-- `python seed.py` luo testidatan: 1 000 käyttäjää, 100 000 kirjaa (yhteensä noin 200 000 luokittelua) ja 1 000 000 arvostelua. Komento poistaa tietokannan nykyisen sisällön.
-- `python measure.py` mittaa sivujen latausajat Flaskin testiasiakkaalla (`app.test_client()`). Luvut ovat kolmen pyynnön keskiarvoja ja kuvaavat sovelluksen omaa käsittelyaikaa ilman selainta ja verkkoyhteyttä. Skripti mittaa ensin ajat indeksien kanssa, poistaa sitten indeksit, mittaa ajat uudelleen ja luo indeksit lopuksi takaisin.
+- `python seed.py` luo testidatan: 1 000 käyttäjää, 100 000 kirjaa (yhteensä noin 200 000 luokittelua) ja 1 000 000 arvostelua (enintään yksi arvostelu käyttäjää ja kirjaa kohden). Komento poistaa tietokannan nykyisen sisällön.
+- `python measure.py` mittaa sivujen latausajat Flaskin testiasiakkaalla (`app.test_client()`). Luvut ovat kolmen pyynnön keskiarvoja ja kuvaavat sovelluksen omaa käsittelyaikaa ilman selainta ja verkkoyhteyttä. Skripti mittaa ensin ajat indeksien kanssa, poistaa sitten erillisesti luodut indeksit (`idx_book_reviews` ja `idx_user_books`), mittaa ajat uudelleen ja luo indeksit lopuksi takaisin.
 - Testin jälkeen tietokannan saa takaisin puhtaaseen tilaan komennoilla `rm database.db` ja `python init_db.py`.
 
 ### Tulokset
 
 | Sivu | Indeksien kanssa | Ilman indeksejä | Nopeutus |
 |---|---|---|---|
-| Etusivu (`/`) | 0,005 s | 0,886 s | noin 180-kertainen |
-| Etusivu, sivu 5000 (`/?page=5000`) | 0,004 s | 0,942 s | noin 240-kertainen |
-| Haku (`/?query=book500`) | 0,014 s | 0,957 s | noin 70-kertainen |
-| Kirjan sivu (`/books/500`) | 0,003 s | 0,083 s | noin 30-kertainen |
-| Käyttäjäsivu (`/users/500`) | 0,002 s | 0,060 s | noin 30-kertainen |
+| Etusivu (`/`) | 0,005 s | 0,715 s | noin 140-kertainen |
+| Etusivu, sivu 5000 (`/?page=5000`) | 0,004 s | 0,723 s | noin 180-kertainen |
+| Haku (`/?query=book500`) | 0,014 s | 0,745 s | noin 50-kertainen |
+| Kirjan sivu (`/books/500`) | 0,003 s | 0,077 s | noin 25-kertainen |
+| Käyttäjäsivu (`/users/500`) | 0,002 s | 0,010 s | noin 5-kertainen |
 
-Ilman indeksejä etusivun lataaminen kestää lähes sekunnin, koska jokaisen listassa näkyvän kirjan arvostelujen määrä ja keskiarvo lasketaan koko arvostelutaulusta (miljoona riviä). Indeksien kanssa sama sivu latautuu muutamassa millisekunnissa. Mittauksessa kaikki kolme indeksiä poistettiin yhdessä.
+Nopeutus on laskettu pyöristetyistä ajoista, joten se on suuntaa antava.
+
+Ilman indeksejä etusivun lataaminen kestää lähes sekunnin, koska jokaisen listassa näkyvän kirjan arvostelujen määrä ja keskiarvo lasketaan koko arvostelutaulusta (miljoona riviä). Haku on ilman indeksejä yhtä hidas, koska hakutulosten kirjoille lasketaan samat arvostelutiedot. Indeksien kanssa sama sivu latautuu muutamassa millisekunnissa.
+
+Käyttäjäsivun ero on pieni, koska taulun `reviews` ehto `UNIQUE (user_id, book_id)` luo automaattisesti indeksin, jota ei voi poistaa mittauksen ajaksi. SQLite käyttää tätä indeksiä, kun arvosteluja haetaan käyttäjän perusteella. Mittauksessa poistettiin vain erillisesti luodut indeksit, joten käyttäjäsivun ilman indeksejä -aika sisältää enää kirjojen määrän laskemisen ilman indeksiä.
 
 ### Sivutus
 
@@ -72,7 +89,7 @@ Etusivun kirjalista on sivutettu: yhdellä sivulla näytetään 10 kirjaa (`LIMI
 
 - `idx_book_reviews` (`reviews (book_id)`): etusivun listaus laskee jokaiselle kirjalle arvostelujen määrän ja keskiarvon, ja kirjan sivu hakee kirjan arvostelut.
 - `idx_user_books` (`books (user_id)`): käyttäjäsivu hakee käyttäjän kirjat ja laskee niiden määrän.
-- `idx_user_reviews` (`reviews (user_id)`): käyttäjäsivu laskee käyttäjän kirjoittamien arvostelujen määrän.
+- `UNIQUE (user_id, book_id)` (taulu `reviews`): varmistaa, että käyttäjä voi arvostella kirjan vain kerran. Ehdon automaattisesti luoma indeksi nopeuttaa käyttäjäsivun arvostelujen laskemista ja sen tarkistamista, onko käyttäjä jo arvostellut kirjan, joten erillistä indeksiä `reviews (user_id)` ei tarvita.
 
 ### Rajoitukset
 
