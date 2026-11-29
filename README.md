@@ -43,3 +43,38 @@ Tarvitset Pythonin (sovellus on kehitetty versiolla 3.14) ja Git-ohjelman.
 ### Tietokannan nollaus
 
 Tiedosto `database.db` ei kuulu repositorioon. Jos tietokannan rakenne muuttuu tai haluat aloittaa alusta, poista `database.db` ja suorita `python init_db.py` uudelleen.
+
+## Suuri tietomäärä
+
+Sovellusta on testattu suurella tietomäärällä tiedostojen `seed.py` ja `measure.py` avulla.
+
+- `python seed.py` luo testidatan: 1 000 käyttäjää, 100 000 kirjaa (yhteensä noin 200 000 luokittelua) ja 1 000 000 arvostelua. Komento poistaa tietokannan nykyisen sisällön.
+- `python measure.py` mittaa sivujen latausajat Flaskin testiasiakkaalla (`app.test_client()`). Luvut ovat kolmen pyynnön keskiarvoja ja kuvaavat sovelluksen omaa käsittelyaikaa ilman selainta ja verkkoyhteyttä. Skripti mittaa ensin ajat indeksien kanssa, poistaa sitten indeksit, mittaa ajat uudelleen ja luo indeksit lopuksi takaisin.
+- Testin jälkeen tietokannan saa takaisin puhtaaseen tilaan komennoilla `rm database.db` ja `python init_db.py`.
+
+### Tulokset
+
+| Sivu | Indeksien kanssa | Ilman indeksejä | Nopeutus |
+|---|---|---|---|
+| Etusivu (`/`) | 0,005 s | 0,886 s | noin 180-kertainen |
+| Etusivu, sivu 5000 (`/?page=5000`) | 0,004 s | 0,942 s | noin 240-kertainen |
+| Haku (`/?query=book500`) | 0,014 s | 0,957 s | noin 70-kertainen |
+| Kirjan sivu (`/books/500`) | 0,003 s | 0,083 s | noin 30-kertainen |
+| Käyttäjäsivu (`/users/500`) | 0,002 s | 0,060 s | noin 30-kertainen |
+
+Ilman indeksejä etusivun lataaminen kestää lähes sekunnin, koska jokaisen listassa näkyvän kirjan arvostelujen määrä ja keskiarvo lasketaan koko arvostelutaulusta (miljoona riviä). Indeksien kanssa sama sivu latautuu muutamassa millisekunnissa. Mittauksessa kaikki kolme indeksiä poistettiin yhdessä.
+
+### Sivutus
+
+Etusivun kirjalista on sivutettu: yhdellä sivulla näytetään 10 kirjaa (`LIMIT` ja `OFFSET`). Sivutus toimii myös hakutuloksille, ja hakusana säilyy sivujen välillä. Näin sivun latausaika ei kasva kirjojen määrän mukana, koska vain yksi sivullinen rivejä haetaan ja näytetään.
+
+### Indeksit
+
+- `idx_book_reviews` (`reviews (book_id)`): etusivun listaus laskee jokaiselle kirjalle arvostelujen määrän ja keskiarvon, ja kirjan sivu hakee kirjan arvostelut.
+- `idx_user_books` (`books (user_id)`): käyttäjäsivu hakee käyttäjän kirjat ja laskee niiden määrän.
+- `idx_user_reviews` (`reviews (user_id)`): käyttäjäsivu laskee käyttäjän kirjoittamien arvostelujen määrän.
+
+### Rajoitukset
+
+- Haku käyttää ehtoa `LIKE '%hakusana%'`, jota indeksi ei nopeuta, joten haku käy läpi koko kirjataulun. Sadalla tuhannella kirjalla haku kestää silti vain noin 14 ms.
+- Kirjan sivulla näytetään kaikki kirjan arvostelut ja käyttäjäsivulla kaikki käyttäjän kirjat ilman sivutusta. Testidatassa niitä oli keskimäärin noin 10 ja noin 100, joten sivut pysyivät nopeina.
