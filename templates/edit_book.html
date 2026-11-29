@@ -21,5 +21,6 @@
   {% include "class_fields.html" %}
   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
   <input type="submit" value="Save changes" />
+  <a href="/books/{{ book.id }}">Cancel</a>
 </form>
 {% endblock %}

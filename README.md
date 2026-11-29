@@ -6,7 +6,7 @@ Bookclub on web-sovellus, jossa käyttäjät jakavat lukemiaan kirjoja ja arvost
 
 - Käyttäjä voi luoda tunnuksen ja kirjautua sisään.
 - Käyttäjä voi lisätä kirjoja sekä muokata ja poistaa omia kirjojaan.
-- Käyttäjä näkee sovellukseen lisätyt kirjat. Etusivun lista on sivutettu, ja jokaisella kirjalla on oma sivunsa, jolla näkyvät kirjan tiedot ja arvostelut.
+- Käyttäjä näkee sovellukseen lisätyt kirjat. Etusivun lista on sivutettu, ja jokaisella kirjalla on oma sivunsa, jolla näkyvät kirjan tiedot ja arvostelut. Kirjojen selaaminen ja hakeminen on tarkoituksella mahdollista ilman kirjautumista; kirjautuminen tarvitaan vasta kirjojen ja arvostelujen lisäämiseen, muokkaamiseen ja poistamiseen.
 - Kirjoja voi hakea kirjan nimen tai kirjailijan perusteella.
 - Käyttäjäsivu näyttää käyttäjän lisäämien kirjojen ja kirjoittamien arvostelujen määrän sekä listan käyttäjän lisäämistä kirjoista.
 - Kirjalle voi valita luokitteluja: genre (esim. Fantasy, Science fiction, Biography) ja formaatti (esim. Paperback, Audiobook). Luokat on määritelty tietokannassa, ja kummankin luokittelun kohdalla voi valita yhden tai useamman vaihtoehdon.

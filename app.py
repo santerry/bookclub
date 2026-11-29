@@ -25,6 +25,31 @@ def check_csrf():
     if request.form.get("csrf_token") != session["csrf_token"]:
         abort(403)
 
+def get_book_or_404(book_id):
+    """Return the book, or stop the request with 404 if it does not exist."""
+    book = books.get_book(book_id)
+    if not book:
+        abort(404)
+    return book
+
+def get_own_book(book_id):
+    """Return the book if the logged-in user added it, otherwise stop with 403 or 404."""
+    require_login()
+    book = get_book_or_404(book_id)
+    if book["user_id"] != session["user_id"]:
+        abort(403)
+    return book
+
+def get_own_review(review_id):
+    """Return the review if the logged-in user wrote it, otherwise stop with 403 or 404."""
+    require_login()
+    review = reviews.get_review(review_id)
+    if not review:
+        abort(404)
+    if review["user_id"] != session["user_id"]:
+        abort(403)
+    return review
+
 def get_selected_classes():
     """Read the chosen class ids from the form and check that they exist."""
     valid_ids = books.get_class_ids()
@@ -34,6 +59,18 @@ def get_selected_classes():
             abort(403)
         selected.add(int(value))
     return sorted(selected)
+
+def get_book_input():
+    """Read and validate the book form; return title, author, description and class ids."""
+    title = request.form["title"].strip()
+    author = request.form["author"].strip()
+    description = request.form["description"].strip()
+    selected = get_selected_classes()
+
+    if len(title) > 200 or len(author) > 200 or len(description) > 5000:
+        abort(403)
+
+    return title, author, description, selected
 
 def get_review_input():
     """Read and validate the rating and comment from the review form."""
@@ -76,9 +113,7 @@ def index():
 @app.route("/books/<int:book_id>")
 def show_book(book_id):
     """Show a book's page with its reviews."""
-    book = books.get_book(book_id)
-    if not book:
-        abort(404)
+    book = get_book_or_404(book_id)
     classes = books.get_book_classes(book_id)
     book_reviews = reviews.get_reviews(book_id)
     stats = reviews.get_stats(book_id)
@@ -157,13 +192,7 @@ def new_book():
 
     check_csrf()
 
-    title = request.form["title"].strip()
-    author = request.form["author"].strip()
-    description = request.form["description"].strip()
-    selected = get_selected_classes()
-
-    if len(title) > 200 or len(author) > 200 or len(description) > 5000:
-        abort(403)
+    title, author, description, selected = get_book_input()
 
     if not title or not author:
         flash("ERROR: title and author are required")
@@ -180,13 +209,7 @@ def new_book():
 @app.route("/books/<int:book_id>/edit", methods=["GET", "POST"])
 def edit_book(book_id):
     """Show the form for editing a book and save the changes (owner only)."""
-    require_login()
-
-    book = books.get_book(book_id)
-    if not book:
-        abort(404)
-    if book["user_id"] != session["user_id"]:
-        abort(403)
+    book = get_own_book(book_id)
 
     if request.method == "GET":
         all_classes = books.get_all_classes()
@@ -196,13 +219,7 @@ def edit_book(book_id):
 
     check_csrf()
 
-    title = request.form["title"].strip()
-    author = request.form["author"].strip()
-    description = request.form["description"].strip()
-    selected = get_selected_classes()
-
-    if len(title) > 200 or len(author) > 200 or len(description) > 5000:
-        abort(403)
+    title, author, description, selected = get_book_input()
 
     if not title or not author:
         flash("ERROR: title and author are required")
@@ -215,13 +232,7 @@ def edit_book(book_id):
 @app.route("/books/<int:book_id>/delete", methods=["GET", "POST"])
 def delete_book(book_id):
     """Ask for confirmation and delete a book (owner only)."""
-    require_login()
-
-    book = books.get_book(book_id)
-    if not book:
-        abort(404)
-    if book["user_id"] != session["user_id"]:
-        abort(403)
+    book = get_own_book(book_id)
 
     if request.method == "GET":
         return render_template("remove_book.html", book=book)
@@ -243,8 +254,7 @@ def new_review():
     if not book_id.isdecimal() or len(book_id) > 9:
         abort(403)
     book_id = int(book_id)
-    if not books.get_book(book_id):
-        abort(404)
+    get_book_or_404(book_id)
 
     rating, content = get_review_input()
 
@@ -257,13 +267,7 @@ def new_review():
 @app.route("/reviews/<int:review_id>/edit", methods=["GET", "POST"])
 def edit_review(review_id):
     """Show the form for editing a review and save the changes (author only)."""
-    require_login()
-
-    review = reviews.get_review(review_id)
-    if not review:
-        abort(404)
-    if review["user_id"] != session["user_id"]:
-        abort(403)
+    review = get_own_review(review_id)
 
     if request.method == "GET":
         return render_template("edit_review.html", review=review)
