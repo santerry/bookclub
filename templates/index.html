@@ -1,29 +1,31 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Bookclub</title>
-</head>
-<body>
-    <h1>Bookclub</h1>
+{% extends "layout.html" %}
 
-    <form action="/" method="get">
-        <input type="text" name="query" placeholder="Search by title or author" value="{{ query or '' }}">
-        <button type="submit">Search</button>
-    </form>
+{% block title %}Bookclub{% endblock %}
 
-    {% if session.username %}
-        <p>Logged in as {{ session.username }} — <a href="/logout">Log out</a></p>
-        <p><a href="/books/new">Add a book</a></p>
-    {% else %}
-        <p><a href="/login">Log in</a> or <a href="/register">Register</a></p>
-    {% endif %}
+{% block content %}
+<h1>Bookclub</h1>
 
-    <ul>
-        {% for book in books %}
-        <li>
-            <a href="/books/{{ book.id }}">{{ book.title }}</a> by {{ book.author }}
-        </li>
-        {% endfor %}
-    </ul>
-</body>
-</html>
+<form action="/" method="get">
+  <label for="query">Search by title or author</label>:
+  <input type="text" id="query" name="query" value="{{ query or '' }}" />
+  <input type="submit" value="Search" />
+</form>
+
+{% if query %}
+<h2>Search results for "{{ query }}"</h2>
+{% endif %}
+
+{% if books %}
+<ul>
+  {% for book in books %}
+  <li>
+    <a href="/books/{{ book.id }}">{{ book.title }}</a> by {{ book.author }}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>
+  {% if query %}No results.{% else %}No books yet.{% endif %}
+</p>
+{% endif %}
+{% endblock %}

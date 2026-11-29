@@ -1,14 +1,16 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Delete book - Bookclub</title>
-</head>
-<body>
-    <h1>Delete book</h1>
-    <p>Are you sure you want to delete "{{ book.title }}"?</p>
-    <form action="/books/{{ book.id }}/delete" method="post">
-        <input type="submit" name="continue" value="Yes, delete">
-        <input type="submit" name="cancel" value="Cancel">
-    </form>
-</body>
-</html>
+{% extends "layout.html" %}
+
+{% block title %}Delete book{% endblock %}
+
+{% block content %}
+<h1>Delete book</h1>
+
+<form action="/books/{{ book.id }}/delete" method="post">
+  <p>
+    Are you sure you want to delete "{{ book.title }}"?
+  </p>
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+  <input type="submit" name="continue" value="Yes, delete" />
+  <input type="submit" name="cancel" value="Cancel" />
+</form>
+{% endblock %}

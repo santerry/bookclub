@@ -1,12 +1,20 @@
-from flask import Flask, render_template, request, redirect, session, abort
+import secrets
+from flask import Flask, render_template, request, redirect, session, abort, flash
 import config
 import books
+import users
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
 
 def require_login():
     if "user_id" not in session:
+        abort(403)
+
+def check_csrf():
+    if "csrf_token" not in session:
+        abort(403)
+    if request.form.get("csrf_token") != session["csrf_token"]:
         abort(403)
 
 @app.route("/")
@@ -25,36 +33,42 @@ def show_book(book_id):
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "GET":
-        return render_template("register.html")
+        return render_template("register.html", filled={})
 
-    username = request.form["username"]
+    username = request.form["username"].strip()
     password = request.form["password"]
 
-    if not username or not password:
-        abort(403)
     if len(username) > 50 or len(password) > 100:
         abort(403)
 
-    if books.create_user(username, password):
-        return redirect("/")
-    else:
-        return "Username already taken"
+    if not username or not password.strip():
+        flash("ERROR: username and password cannot be empty")
+        return render_template("register.html", filled={"username": username})
+
+    if users.create_user(username, password):
+        flash("Account created, you can now log in")
+        return redirect("/login")
+
+    flash("ERROR: username is already taken")
+    return render_template("register.html", filled={"username": username})
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template("login.html")
+        return render_template("login.html", filled={})
 
-    username = request.form["username"]
+    username = request.form["username"].strip()
     password = request.form["password"]
 
-    user_id = books.check_login(username, password)
+    user_id = users.check_login(username, password)
     if user_id:
         session["user_id"] = user_id
         session["username"] = username
+        session["csrf_token"] = secrets.token_hex(16)
         return redirect("/")
-    else:
-        return "Invalid username or password"
+
+    flash("ERROR: wrong username or password")
+    return render_template("login.html", filled={"username": username})
 
 @app.route("/logout")
 def logout():
@@ -66,19 +80,25 @@ def new_book():
     require_login()
 
     if request.method == "GET":
-        return render_template("new_book.html")
+        return render_template("new_book.html", filled={})
 
-    title = request.form["title"]
-    author = request.form["author"]
-    description = request.form["description"]
+    check_csrf()
+
+    title = request.form["title"].strip()
+    author = request.form["author"].strip()
+    description = request.form["description"].strip()
+
+    if len(title) > 200 or len(author) > 200 or len(description) > 5000:
+        abort(403)
 
     if not title or not author:
-        abort(403)
-    if len(title) > 200 or len(author) > 200:
-        abort(403)
+        flash("ERROR: title and author are required")
+        filled = {"title": title, "author": author, "description": description}
+        return render_template("new_book.html", filled=filled)
 
     user_id = session["user_id"]
     book_id = books.add_book(title, author, description, user_id)
+    flash("Book added")
     return redirect("/books/" + str(book_id))
 
 @app.route("/books/<int:book_id>/edit", methods=["GET", "POST"])
@@ -94,16 +114,21 @@ def edit_book(book_id):
     if request.method == "GET":
         return render_template("edit_book.html", book=book)
 
-    title = request.form["title"]
-    author = request.form["author"]
-    description = request.form["description"]
+    check_csrf()
+
+    title = request.form["title"].strip()
+    author = request.form["author"].strip()
+    description = request.form["description"].strip()
+
+    if len(title) > 200 or len(author) > 200 or len(description) > 5000:
+        abort(403)
 
     if not title or not author:
-        abort(403)
-    if len(title) > 200 or len(author) > 200:
-        abort(403)
+        flash("ERROR: title and author are required")
+        return redirect("/books/" + str(book_id) + "/edit")
 
     books.update_book(book_id, title, author, description)
+    flash("Book updated")
     return redirect("/books/" + str(book_id))
 
 @app.route("/books/<int:book_id>/delete", methods=["GET", "POST"])
@@ -119,6 +144,9 @@ def delete_book(book_id):
     if request.method == "GET":
         return render_template("remove_book.html", book=book)
 
+    check_csrf()
+
     if "continue" in request.form:
         books.remove_book(book_id)
+        flash("Book deleted")
     return redirect("/")
