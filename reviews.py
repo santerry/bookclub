@@ -6,7 +6,7 @@ import db
 def add_review(book_id, user_id, rating, content):
     """Add a review; return False if the user has already reviewed the book."""
     sql = """INSERT INTO reviews (book_id, user_id, rating, content, sent_at)
-             VALUES (?, ?, ?, ?, datetime('now'))"""
+             VALUES (?, ?, ?, ?, datetime('now', 'localtime'))"""
     try:
         db.execute(sql, [book_id, user_id, rating, content])
     except sqlite3.IntegrityError:
@@ -37,7 +37,7 @@ def get_reviews(book_id):
 def update_review(review_id, rating, content):
     """Change a review's rating and comment and record the edit time."""
     sql = """UPDATE reviews
-             SET rating = ?, content = ?, edited_at = datetime('now')
+             SET rating = ?, content = ?, edited_at = datetime('now', 'localtime')
              WHERE id = ?"""
     db.execute(sql, [rating, content, review_id])
 
