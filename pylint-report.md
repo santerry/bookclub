@@ -2,7 +2,7 @@
 
 Koodin laatua on tarkistettu Pylint-työkalulla (versio 4.1.4, Python 3.14.7). Tarkistus on tehty kaikille repositorion Python-tiedostoille komennolla
 
-`pylint app.py books.py users.py reviews.py db.py config.py seed.py measure.py init_db.py`
+`pylint app.py books.py users.py reviews.py db.py config.py seed.py measure.py init_db.py test_app.py`
 
 ## Pylintin palaute sovelluksen lopullisesta versiosta
 
