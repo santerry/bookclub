@@ -235,6 +235,16 @@ class BookTests(BookclubTestCase):
         self.assertEqual(self.query("SELECT id FROM books"), [])
         self.assertEqual(self.query("SELECT id FROM book_classes"), [])
 
+    def test_failed_update_changes_nothing(self):
+        """If saving a classification fails during an edit, nothing is changed."""
+        token = self.login("alice")
+        self.add_book(token, classes=["2"])
+        with bookclub.app.app_context():
+            with self.assertRaises(sqlite3.IntegrityError):
+                books.update_book(1, "Changed", "Changed", "", [3, 999])
+        self.assertEqual(self.query("SELECT title FROM books"), [("The Hobbit",)])
+        self.assertEqual(self.query("SELECT class_id FROM book_classes"), [(2,)])
+
 
 class BrowsingTests(BookclubTestCase):
     """Front page, search, pagination, user pages and error pages."""
