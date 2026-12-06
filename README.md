@@ -31,7 +31,7 @@ Pääasiallinen tietokohde on **kirja** ja toissijainen tietokohde on **arvostel
 
 - `app.py`: sivupyyntöjen käsittelijät
 - `books.py`, `users.py`, `reviews.py`: tietokantakyselyt
-- `db.py`: tietokantayhteys ja apufunktiot (`query` ja `execute`)
+- `db.py`: tietokantayhteys ja apufunktiot (`query`, `execute` ja `execute_all`, joka suorittaa useita komentoja yhdessä transaktiossa)
 - `config.py`: sovelluksen salainen avain, syötteiden pituusrajat ja sivun koko
 - `schema.sql`: tietokannan rakenne, luokat ja indeksit. Tiedosto `init_db.py` luo tietokannan sen perusteella.
 - `seed.py` ja `measure.py`: suuren tietomäärän testaus
@@ -41,7 +41,7 @@ Pääasiallinen tietokohde on **kirja** ja toissijainen tietokohde on **arvostel
 
 ## Sovelluksen testaaminen
 
-Tarvitset Pythonin (sovellus on kehitetty versiolla 3.14) ja Git-ohjelman.
+Tarvitset Pythonin ja Git-ohjelman. Sovellus on kehitetty Pythonin versiolla 3.14, ja se on testattu toimivaksi myös versiolla 3.10.
 
 ### Nopea käynnistys skriptillä
 
