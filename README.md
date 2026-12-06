@@ -4,14 +4,15 @@ Bookclub on web-sovellus, jossa käyttäjät jakavat lukemiaan kirjoja ja arvost
 
 ## Sovelluksen toiminnot
 
-- Käyttäjä voi luoda tunnuksen ja kirjautua sisään.
+- Käyttäjä voi luoda tunnuksen ja kirjautua sisään. Salasanan pitää olla vähintään 8 merkkiä pitkä, ja se syötetään kahteen kertaan.
 - Käyttäjä voi lisätä kirjoja sekä muokata ja poistaa omia kirjojaan.
 - Käyttäjä näkee sovellukseen lisätyt kirjat. Etusivun lista on sivutettu, ja jokaisella kirjalla on oma sivunsa, jolla näkyvät kirjan tiedot ja arvostelut. Kirjojen selaaminen ja hakeminen on tarkoituksella mahdollista ilman kirjautumista; kirjautuminen tarvitaan vasta kirjojen ja arvostelujen lisäämiseen, muokkaamiseen ja poistamiseen.
 - Kirjoja voi hakea kirjan nimen tai kirjailijan perusteella.
 - Käyttäjäsivu näyttää käyttäjän lisäämien kirjojen ja kirjoittamien arvostelujen määrän sekä listan käyttäjän lisäämistä kirjoista.
 - Kirjalle voi valita luokitteluja: genre (esim. Fantasy, Science fiction, Biography) ja formaatti (esim. Paperback, Audiobook). Luokat on määritelty tietokannassa, ja kummankin luokittelun kohdalla voi valita yhden tai useamman vaihtoehdon.
-- Käyttäjä voi kirjoittaa kirjalle arvostelun, jossa on arvosana 1-5 ja valinnainen kommentti. Jokainen käyttäjä voi kirjoittaa kirjasta yhden arvostelun (myös omasta kirjastaan), ja arvostelua voi muokata jälkeenpäin. Jos arvostelua on muokattu, sen kohdalla näkyy muokkausaika. Kirjan sivulla näkyvät arvostelut ja arvosanojen keskiarvo, ja keskiarvo näkyy myös etusivun listassa.
+- Käyttäjä voi kirjoittaa kirjalle arvostelun, jossa on arvosana 1-5 ja valinnainen kommentti. Jokainen käyttäjä voi kirjoittaa kirjasta yhden arvostelun (myös omasta kirjastaan), ja arvostelua voi muokata jälkeenpäin. Jos arvostelua on muokattu, sen kohdalla näkyy muokkausaika. Ajat tallennetaan palvelimen paikallisessa ajassa. Kirjan sivulla näkyvät arvostelut ja arvosanojen keskiarvo, ja keskiarvo näkyy myös etusivun listassa.
 - Käyttäjän kirjoittamissa teksteissä rivinvaihdot näkyvät sivulla.
+- Jos lomakkeen tiedoissa on virhe (esim. tyhjä otsikko), lomake näytetään uudelleen virheilmoituksen kanssa, ja käyttäjän syöttämät tiedot säilyvät lomakkeessa.
 
 Pääasiallinen tietokohde on **kirja** ja toissijainen tietokohde on **arvostelu**.
 
@@ -20,7 +21,8 @@ Pääasiallinen tietokohde on **kirja** ja toissijainen tietokohde on **arvostel
 - Salasanat tallennetaan tietokantaan hash-muodossa.
 - Kaikki SQL-komennot käyttävät parametreja.
 - Kirjan ja arvostelun muokkaus ja kirjan poisto on sallittu vain sen tekijälle, ja oikeudet tarkastetaan palvelimella.
-- Lomakkeiden syötteet tarkastetaan palvelimella ennen tallennusta (pituudet, tyhjät ja pelkkiä välilyöntejä sisältävät kentät sekä luokittelujen ja arvosanan kelvollisuus).
+- Lomakkeiden syötteet tarkastetaan palvelimella ennen tallennusta (pituudet, tyhjät ja pelkkiä välilyöntejä sisältävät kentät sekä luokittelujen ja arvosanan kelvollisuus). Syötteiden enimmäispituudet on määritelty vakioina tiedostossa `config.py`, ja samoja arvoja käytetään sekä lomakkeissa että palvelimen tarkistuksissa.
+- Kirja ja sen luokittelut tallennetaan yhdessä transaktiossa, joten virhetilanteessa kirjaa ei tallenneta puutteellisena.
 - Lomakkeissa on CSRF-suojaus.
 - Sivut muodostetaan Flaskin sivupohjilla, jotka estävät käyttäjän kirjoittaman HTML-koodin suorittamisen (XSS).
 - Virhetilanteissa (sivua ei löydy tai pääsy kielletty) käyttäjälle näytetään ymmärrettävä virhesivu.
@@ -30,14 +32,28 @@ Pääasiallinen tietokohde on **kirja** ja toissijainen tietokohde on **arvostel
 - `app.py`: sivupyyntöjen käsittelijät
 - `books.py`, `users.py`, `reviews.py`: tietokantakyselyt
 - `db.py`: tietokantayhteys ja apufunktiot (`query` ja `execute`)
-- `config.py`: sovelluksen salainen avain
+- `config.py`: sovelluksen salainen avain, syötteiden pituusrajat ja sivun koko
 - `schema.sql`: tietokannan rakenne, luokat ja indeksit. Tiedosto `init_db.py` luo tietokannan sen perusteella.
 - `seed.py` ja `measure.py`: suuren tietomäärän testaus
+- `test_app.py`: automaattiset testit
+- `run.sh`, `test.sh` ja `setup_env.sh`: skriptit sovelluksen käynnistämiseen ja testien ajamiseen
 - `templates/`: sivupohjat, `static/main.css`: ulkoasun tyylit
 
 ## Sovelluksen testaaminen
 
 Tarvitset Pythonin (sovellus on kehitetty versiolla 3.14) ja Git-ohjelman.
+
+### Nopea käynnistys skriptillä
+
+Linuxissa, macOS:ssä ja Windowsin Git Bashissa sovelluksen saa käyntiin yhdellä komennolla repositorion hakemistossa:
+
+```
+bash run.sh
+```
+
+Skripti luo tarvittaessa virtuaaliympäristön, asentaa Flaskin ja luo tietokannan, ja käynnistää sitten sovelluksen osoitteeseen `http://127.0.0.1:5000`. Vastaavasti `bash test.sh` ajaa automaattiset testit (ks. alla).
+
+### Käynnistys käsin
 
 1. Hae koodi ja siirry sen hakemistoon: `git clone https://github.com/santerry/bookclub.git` ja sen jälkeen `cd bookclub`
 2. Luo virtuaaliympäristö ja ota se käyttöön. Linuxissa ja macOS:ssä: `python3 -m venv venv` ja `source venv/bin/activate`. Windowsissa (Git Bash): `python -m venv venv` ja `source venv/Scripts/activate`
@@ -45,6 +61,12 @@ Tarvitset Pythonin (sovellus on kehitetty versiolla 3.14) ja Git-ohjelman.
 4. Luo tietokanta: `python init_db.py` (vaihtoehtoisesti `sqlite3 database.db < schema.sql`)
 5. Käynnistä sovellus: `flask run`
 6. Avaa selaimessa osoite `http://127.0.0.1:5000`
+
+### Automaattiset testit
+
+Tiedostossa `test_app.py` on automaattisia testejä, jotka käyttävät Pythonin mukana tulevaa `unittest`-kirjastoa. Testit kattavat mm. rekisteröitymisen ja kirjautumisen, kirjojen lisäämisen, muokkaamisen ja poistamisen, oikeuksien ja CSRF-tunnisteen tarkastuksen, syötteiden tarkastuksen, haun, sivutuksen ja arvostelut. Jokainen testi käyttää omaa väliaikaista tietokantaa, joten testit eivät muuta tiedostoa `database.db`.
+
+Testit ajetaan komennolla `bash test.sh` tai virtuaaliympäristössä komennolla `python -m unittest -v`.
 
 ### Kokeiluohje
 
