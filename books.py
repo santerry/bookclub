@@ -37,20 +37,33 @@ def get_book(book_id):
     return result[0] if result else None
 
 def add_book(title, author, description, user_id, class_ids):
-    """Add a book with its classifications and return the new book's id."""
-    sql = """INSERT INTO books (title, author, description, user_id)
-             VALUES (?, ?, ?, ?)"""
-    db.execute(sql, [title, author, description, user_id])
-    book_id = db.last_insert_id()
-    set_book_classes(book_id, class_ids)
+    """Add a book with its classifications and return the new book's id.
+
+    Everything is saved in one transaction: if any step fails, nothing is saved.
+    """
+    con = db.get_connection()
+    try:
+        sql = """INSERT INTO books (title, author, description, user_id)
+                 VALUES (?, ?, ?, ?)"""
+        book_id = con.execute(sql, [title, author, description, user_id]).lastrowid
+        add_book_classes(con, book_id, class_ids)
+        con.commit()
+    finally:
+        con.close()
     return book_id
 
 def update_book(book_id, title, author, description, class_ids):
-    """Change a book's details and replace its classifications."""
-    sql = """UPDATE books SET title = ?, author = ?, description = ?
-             WHERE id = ?"""
-    db.execute(sql, [title, author, description, book_id])
-    set_book_classes(book_id, class_ids)
+    """Change a book's details and replace its classifications in one transaction."""
+    con = db.get_connection()
+    try:
+        sql = """UPDATE books SET title = ?, author = ?, description = ?
+                 WHERE id = ?"""
+        con.execute(sql, [title, author, description, book_id])
+        con.execute("DELETE FROM book_classes WHERE book_id = ?", [book_id])
+        add_book_classes(con, book_id, class_ids)
+        con.commit()
+    finally:
+        con.close()
 
 def remove_book(book_id):
     """Delete a book (its reviews and classifications are deleted with it)."""
@@ -86,9 +99,8 @@ def get_book_class_ids(book_id):
     sql = "SELECT class_id FROM book_classes WHERE book_id = ?"
     return [row["class_id"] for row in db.query(sql, [book_id])]
 
-def set_book_classes(book_id, class_ids):
-    """Replace the classes chosen for a book."""
-    db.execute("DELETE FROM book_classes WHERE book_id = ?", [book_id])
+def add_book_classes(con, book_id, class_ids):
+    """Add the chosen classes for a book using an open connection (no commit)."""
     sql = "INSERT INTO book_classes (book_id, class_id) VALUES (?, ?)"
     for class_id in class_ids:
-        db.execute(sql, [book_id, class_id])
+        con.execute(sql, [book_id, class_id])
