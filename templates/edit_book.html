@@ -8,15 +8,15 @@
 <form action="/books/{{ book.id }}/edit" method="post">
   <p>
     <label for="title">Title</label>:<br />
-    <input type="text" id="title" name="title" value="{{ book.title }}" maxlength="200" required />
+    <input type="text" id="title" name="title" value="{{ book.title }}" maxlength="{{ limits.title }}" required />
   </p>
   <p>
     <label for="author">Author</label>:<br />
-    <input type="text" id="author" name="author" value="{{ book.author }}" maxlength="200" required />
+    <input type="text" id="author" name="author" value="{{ book.author }}" maxlength="{{ limits.author }}" required />
   </p>
   <p>
     <label for="description">Description</label>:<br />
-    <textarea id="description" name="description" rows="5" cols="40" maxlength="5000">{{ book.description }}</textarea>
+    <textarea id="description" name="description" rows="5" cols="40" maxlength="{{ limits.description }}">{{ book.description }}</textarea>
   </p>
   {% include "class_fields.html" %}
   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />

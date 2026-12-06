@@ -7,7 +7,7 @@
 
 <form action="/" method="get">
   <label for="query">Search by title or author</label>:
-  <input type="text" id="query" name="query" value="{{ query or '' }}" maxlength="100" />
+  <input type="text" id="query" name="query" value="{{ query or '' }}" maxlength="{{ limits.search }}" />
   <input type="submit" value="Search" />
 </form>
 

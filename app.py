@@ -13,6 +13,21 @@ import users
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
 
+@app.context_processor
+def add_limits():
+    """Make the input limits from config.py available in every template."""
+    limits = {
+        "username": config.USERNAME_MAX_LENGTH,
+        "password_min": config.PASSWORD_MIN_LENGTH,
+        "password": config.PASSWORD_MAX_LENGTH,
+        "title": config.TITLE_MAX_LENGTH,
+        "author": config.AUTHOR_MAX_LENGTH,
+        "description": config.DESCRIPTION_MAX_LENGTH,
+        "review": config.REVIEW_MAX_LENGTH,
+        "search": config.SEARCH_MAX_LENGTH,
+    }
+    return {"limits": limits}
+
 def require_login():
     """Stop the request with 403 unless a user is logged in."""
     if "user_id" not in session:
@@ -67,7 +82,9 @@ def get_book_input():
     description = request.form["description"].strip()
     selected = get_selected_classes()
 
-    if len(title) > 200 or len(author) > 200 or len(description) > 5000:
+    if (len(title) > config.TITLE_MAX_LENGTH
+            or len(author) > config.AUTHOR_MAX_LENGTH
+            or len(description) > config.DESCRIPTION_MAX_LENGTH):
         abort(403)
 
     return title, author, description, selected
@@ -79,7 +96,7 @@ def get_review_input():
         abort(403)
 
     content = request.form.get("content", "").strip()
-    if len(content) > 2000:
+    if len(content) > config.REVIEW_MAX_LENGTH:
         abort(403)
 
     return int(rating), content
@@ -96,7 +113,7 @@ def index():
     """Show the paginated list of books and handle searching."""
     search_query = request.args.get("query")
     page = request.args.get("page", 1, type=int)
-    page_size = 10
+    page_size = config.PAGE_SIZE
 
     book_count = books.get_book_count(search_query)
     page_count = max(math.ceil(book_count / page_size), 1)
@@ -140,12 +157,24 @@ def register():
 
     username = request.form["username"].strip()
     password = request.form["password"]
+    password2 = request.form.get("password2", "")
 
-    if len(username) > 50 or len(password) > 100:
+    if (len(username) > config.USERNAME_MAX_LENGTH
+            or len(password) > config.PASSWORD_MAX_LENGTH
+            or len(password2) > config.PASSWORD_MAX_LENGTH):
         abort(403)
 
     if not username or not password.strip():
         flash("ERROR: username and password cannot be empty")
+        return render_template("register.html", filled={"username": username})
+
+    if len(password) < config.PASSWORD_MIN_LENGTH:
+        flash("ERROR: the password must be at least "
+              + str(config.PASSWORD_MIN_LENGTH) + " characters long")
+        return render_template("register.html", filled={"username": username})
+
+    if password != password2:
+        flash("ERROR: the passwords do not match")
         return render_template("register.html", filled={"username": username})
 
     if users.create_user(username, password):
@@ -223,7 +252,11 @@ def edit_book(book_id):
 
     if not title or not author:
         flash("ERROR: title and author are required")
-        return redirect("/books/" + str(book_id) + "/edit")
+        filled = {"id": book_id, "title": title, "author": author,
+                  "description": description}
+        all_classes = books.get_all_classes()
+        return render_template("edit_book.html", book=filled,
+                               all_classes=all_classes, selected=selected)
 
     books.update_book(book_id, title, author, description, selected)
     flash("Book updated")

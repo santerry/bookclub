@@ -10,7 +10,7 @@
   {% include "rating_field.html" %}
   <p>
     <label for="content">Comment (optional)</label>:<br />
-    <textarea id="content" name="content" rows="4" cols="40" maxlength="2000">{{ review.content }}</textarea>
+    <textarea id="content" name="content" rows="4" cols="40" maxlength="{{ limits.review }}">{{ review.content }}</textarea>
   </p>
   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
   <input type="submit" value="Save changes" />

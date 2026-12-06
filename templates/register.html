@@ -8,11 +8,15 @@
 <form action="/register" method="post">
   <p>
     <label for="username">Username</label>:<br />
-    <input type="text" id="username" name="username" value="{{ filled.username }}" maxlength="50" required />
+    <input type="text" id="username" name="username" value="{{ filled.username }}" maxlength="{{ limits.username }}" required />
   </p>
   <p>
-    <label for="password">Password</label>:<br />
-    <input type="password" id="password" name="password" maxlength="100" required />
+    <label for="password">Password</label> (at least {{ limits.password_min }} characters):<br />
+    <input type="password" id="password" name="password" minlength="{{ limits.password_min }}" maxlength="{{ limits.password }}" required />
+  </p>
+  <p>
+    <label for="password2">Password again</label>:<br />
+    <input type="password" id="password2" name="password2" minlength="{{ limits.password_min }}" maxlength="{{ limits.password }}" required />
   </p>
   <input type="submit" value="Create account" />
 </form>
